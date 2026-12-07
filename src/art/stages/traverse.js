@@ -93,13 +93,12 @@ export function drawStage(ctx, state, view, time) {
   }
 }
 
-// A-11 (Run 02) · PROPOSAL for owner review: a true side-view human silhouette, after the owner's feedback relayed on #14
-// (14:48 UTC, 2026-11-22): the A-07/A-08 figure was "better, but still far from looking human". It read as a stick mannequin:
-// a symmetric front-facing torso walking in profile, with uniform-width stroke limbs.
-// This version is drawn in profile throughout: a skull with a face profile (brow, nose, lips, chin, jaw), a chest that leads
-// with the shoulder blade, lumbar curve and buttocks behind, tapered limbs (thigh → knee, calf bulge → ankle), hands, and
-// heel-to-toe feet. Pose angles (walk, push, jump, idle) are kept from A-07/A-08.
-// Physics box, collision, input, events and audio are unchanged. No identity, costume or age is implied.
+// A-13 · Character: the shadow of a young boy. Owner-confirmed directly to the Brain on 2026-12-07 (D-16):
+// "make him a real human shadow of a child, a boy". Builds on the A-11 profile silhouette with child proportions:
+// a large round head (≈ 1/5.4 of the height; an adult is ≈ 1/7.5), a small face (button nose, round cheek, soft chin),
+// short tousled hair, a short thin neck, a short torso with a small belly and straight back, slender shorter limbs,
+// and a T-shirt sleeve, shorts and sneakers that read in silhouette. Kid-like bounce in the walk.
+// Physics box, collision, input, events and audio are unchanged.
 const NEAR = 0.012;  // near-side limbs and body (silhouette black)
 const FAR = 0.085;   // far-side limbs: one step lighter so they separate from the body
 
@@ -110,134 +109,157 @@ export function drawHero(ctx, hero, x, y, scale, time, lightNear) {
   const pushing = !!hero.pushing && !air;
   const moving = Math.abs(hero.vx || 0) > 0.05 && !air;
   const p = hero.walk || 0;
-  const breathe = moving || air ? 0 : Math.sin(time * 2.2) * 0.006 * H;
-  const bob = moving ? -Math.abs(Math.sin(p)) * 0.02 * H + 0.01 * H : 0;
-  const lean = pushing ? 0.26 : moving ? 0.06 : 0;
-  const hip = { x: 0, y: 0.49 * H + breathe * 0.5 + bob };
+  const breathe = moving || air ? 0 : Math.sin(time * 2.4) * 0.007 * H;
+  const bob = moving ? -Math.abs(Math.sin(p)) * 0.028 * H + 0.014 * H : 0; // children bounce more
+  const lean = pushing ? 0.28 : moving ? 0.05 : 0;
+  const hip = { x: 0, y: 0.47 * H + breathe * 0.5 + bob };
   const cl = Math.cos(lean), sl = Math.sin(lean);
   // Torso-local point (units of H, relative to the hip, x forward, y up) -> rotated by the lean -> pixels
   const T = (lx, ly) => ({ x: hip.x + (lx * cl + ly * sl) * H, y: hip.y + (-lx * sl + ly * cl) * H + (ly > 0.15 ? breathe : 0) });
 
-  // ---- Limb angles (from straight down; positive = forward), as in A-07/A-08 ----
+  // ---- Limb angles (from straight down; positive = forward) ----
   let legA, legB, armA, armB;
   if (air) {
     const rising = (hero.vy || 0) > 0;
-    legA = [0.75, -1.25];  legB = [0.25, -0.85];
-    armA = rising ? [2.5, 0.25] : [1.55, 0.35];
-    armB = rising ? [2.2, 0.3] : [-1.2, -0.3];
+    legA = [0.8, -1.3];  legB = [0.3, -0.95];
+    armA = rising ? [2.6, 0.3] : [1.6, 0.4];
+    armB = rising ? [2.3, 0.35] : [-1.3, -0.3];
   } else if (pushing) {
     const s = Math.sin(p);
-    legA = [-0.2 + s * 0.35, -0.15 - Math.max(0, -Math.cos(p)) * 0.5];
-    legB = [-0.2 - s * 0.35, -0.15 - Math.max(0, Math.cos(p)) * 0.5];
-    armA = [-0.15, 1.6];  armB = [-0.05, 1.5];   // elbows down, forearms level: palms land on the object's face
+    legA = [-0.22 + s * 0.38, -0.15 - Math.max(0, -Math.cos(p)) * 0.55];
+    legB = [-0.22 - s * 0.38, -0.15 - Math.max(0, Math.cos(p)) * 0.55];
+    armA = [-0.05, 1.55];  armB = [0.05, 1.45];   // elbows tucked, palms flat on the stone
   } else if (moving) {
     const s = Math.sin(p);
-    legA = [s * 0.48, -Math.max(0, Math.cos(p)) * 0.8 - 0.06 - Math.max(0, -s) * 0.18];
-    legB = [-s * 0.48, -Math.max(0, -Math.cos(p)) * 0.8 - 0.06 - Math.max(0, s) * 0.18];
-    armA = [-s * 0.42, 0.3 + Math.max(0, s) * 0.25];  armB = [s * 0.42, 0.3 + Math.max(0, -s) * 0.25];
+    legA = [s * 0.52, -Math.max(0, Math.cos(p)) * 0.85 - 0.06 - Math.max(0, -s) * 0.2];
+    legB = [-s * 0.52, -Math.max(0, -Math.cos(p)) * 0.85 - 0.06 - Math.max(0, s) * 0.2];
+    armA = [-s * 0.5, 0.35 + Math.max(0, s) * 0.3];  armB = [s * 0.5, 0.35 + Math.max(0, -s) * 0.3];
   } else {
-    legA = [0.09, -0.05];  legB = [-0.1, 0.02];
-    armA = [0.1 + breathe * 0.01, 0.18];  armB = [-0.12, 0.12];
+    legA = [0.08, -0.04];  legB = [-0.1, 0.03];
+    armA = [0.08 + breathe * 0.01, 0.15];  armB = [-0.1, 0.1];
   }
 
   ctx.save();
   ctx.translate(x + W / 2, y);
   ctx.scale(hero.facing < 0 ? -1 : 1, -1);   // y up, facing +x
 
-  const shoulder = T(0.0, 0.3);
-  const hipNear = { x: hip.x + 0.006 * H, y: hip.y };
-  const hipFar = { x: hip.x - 0.01 * H, y: hip.y };
+  const shoulder = T(0.0, 0.255);
+  const hipNear = { x: hip.x + 0.005 * H, y: hip.y };
+  const hipFar = { x: hip.x - 0.009 * H, y: hip.y };
 
   // Far side (lighter), behind the body
-  leg(ctx, hipFar, legB, H, FAR);
-  arm(ctx, shoulder, armB, H, FAR);
+  childLeg(ctx, hipFar, legB, H, FAR);
+  childArm(ctx, shoulder, armB, H, FAR);
 
-  // ---- Torso in profile -------------------------------------------------------------
+  // ---- Torso: short, small belly, straight back, T-shirt hem over the shorts ----
   ctx.fillStyle = grey(NEAR);
-  const body = [
-    T(0.03, 0.335), T(0.07, 0.27), T(0.074, 0.225), T(0.062, 0.17), T(0.05, 0.11), T(0.058, 0.035), T(0.03, -0.03),
-    T(-0.01, -0.045), T(-0.048, -0.025), T(-0.072, 0.03), T(-0.06, 0.09), T(-0.047, 0.14), T(-0.058, 0.21),
-    T(-0.066, 0.27), T(-0.045, 0.32), T(-0.02, 0.345),
-  ];
-  smoothClosed(ctx, body);
+  smoothClosed(ctx, [
+    T(0.03, 0.29), T(0.054, 0.245), T(0.062, 0.18), T(0.066, 0.12), T(0.064, 0.06), T(0.07, 0.02),   // front: chest, belly, shirt hem
+    T(0.05, -0.01), T(0.035, -0.04), T(-0.005, -0.05), T(-0.045, -0.03),                            // shorts seat
+    T(-0.062, 0.015), T(-0.05, 0.07), T(-0.047, 0.13), T(-0.052, 0.2), T(-0.055, 0.245),             // back
+    T(-0.03, 0.285), T(-0.008, 0.298),
+  ]);
   ctx.fill();
 
-  // ---- Neck and head (profile) ------------------------------------------------------
-  const neck = [T(-0.02, 0.34), T(0.026, 0.33), T(0.03, 0.37), T(-0.012, 0.378)];
-  smoothClosed(ctx, neck);
+  // ---- Neck: short and thin ----
+  seg(ctx, T(0.0, 0.262), T(0.006, 0.335), 0.062 * H, 0.056 * H);   // short and child-thick, a solid column into the head
+
+  // ---- Head: big round cranium, small child's face in profile ----
+  const hx = 0.012, hy = 0.388;   // head sits low on a short neck
+  const Hd = (dx, dy) => T(hx + dx, hy + dy);
+  smoothClosed(ctx, [
+    Hd(-0.078, 0.0), Hd(-0.074, 0.046), Hd(-0.048, 0.082), Hd(0.0, 0.094), Hd(0.046, 0.083),
+    Hd(0.074, 0.048), Hd(0.082, 0.018),            // forehead and brow
+    Hd(0.092, -0.004),                             // small button nose
+    Hd(0.083, -0.014), Hd(0.085, -0.026),          // under the nose, lips
+    Hd(0.078, -0.044), Hd(0.062, -0.06),           // round cheek, soft chin
+    Hd(0.032, -0.07), Hd(0.004, -0.072),           // under the chin to the neck
+    Hd(-0.04, -0.062), Hd(-0.068, -0.036),         // nape
+  ]);
   ctx.fill();
-  const head = [
-    T(-0.03, 0.375), T(-0.05, 0.41), T(-0.045, 0.45), T(-0.015, 0.478), T(0.025, 0.482), T(0.055, 0.462),
-    T(0.066, 0.435), T(0.07, 0.418),   // brow
-    T(0.083, 0.398),                   // nose tip
-    T(0.071, 0.39), T(0.074, 0.378),   // under the nose, lips
-    T(0.068, 0.363), T(0.058, 0.352),  // chin
-    T(0.03, 0.352), T(0.01, 0.36),     // jaw to neck
-  ];
-  smoothClosed(ctx, head);
+  // Short tousled hair: small tufts hugging the crown and back of the head, plus a little fringe
+  for (let i = 0; i <= 12; i++) {
+    const ang = 0.35 + (i / 12) * 2.55;                    // from the forehead (front, up) over the crown to the nape
+    const rr = 0.088 + (i % 2 ? 0.006 : 0.0);              // alternate heights give a tousled edge
+    const c = Hd(Math.cos(ang) * rr, Math.sin(ang) * rr * 1.02);
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, (i % 3 === 0 ? 0.017 : 0.013) * H, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const fringe = [Hd(0.066, 0.068), Hd(0.094, 0.05), Hd(0.074, 0.038)];
+  ctx.beginPath();
+  ctx.moveTo(fringe[0].x, fringe[0].y);
+  ctx.lineTo(fringe[1].x, fringe[1].y);
+  ctx.lineTo(fringe[2].x, fringe[2].y);
+  ctx.closePath();
   ctx.fill();
 
   // Near side on top
-  leg(ctx, hipNear, legA, H, NEAR);
-  arm(ctx, shoulder, armA, H, NEAR);
+  childLeg(ctx, hipNear, legA, H, NEAR);
+  childArm(ctx, shoulder, armA, H, NEAR);
 
-  // Rim light along the back of the head and shoulders: separates the figure from dark ground, brighter near light
-  ctx.strokeStyle = grey(NOIR.lit, 0.12 + 0.35 * lightNear);
+  // Rim light along the back of the hair and shoulder: separates the figure from dark ground, brighter near light
+  ctx.strokeStyle = grey(NOIR.lit, 0.14 + 0.35 * lightNear);
   ctx.lineWidth = Math.max(1, 0.01 * H);
   ctx.lineCap = 'round';
   ctx.beginPath();
-  const rim = [T(-0.045, 0.45), T(-0.05, 0.41), T(-0.03, 0.375)];
+  const rim = [Hd(-0.055, 0.088), Hd(-0.09, 0.045), Hd(-0.092, 0.0), Hd(-0.07, -0.04)];
   ctx.moveTo(rim[0].x, rim[0].y);
   for (const q of rim.slice(1)) ctx.lineTo(q.x, q.y);
-  ctx.moveTo(T(-0.045, 0.32).x, T(-0.045, 0.32).y);
-  ctx.lineTo(T(-0.066, 0.27).x, T(-0.066, 0.27).y);
+  ctx.moveTo(T(-0.03, 0.285).x, T(-0.03, 0.285).y);
+  ctx.lineTo(T(-0.055, 0.245).x, T(-0.055, 0.245).y);
   ctx.stroke();
   ctx.restore();
   void time;
 }
 
-/** A leg in profile: tapered thigh, knee, calf bulge, ankle and a heel-to-toe foot. Angles from down, positive = forward. */
-function leg(ctx, root, [a1, a2], H, shade) {
-  const thigh = 0.245 * H, shin = 0.25 * H;
+/** A child's leg in profile: shorts over the thigh, slender knee and calf, ankle, and a rounded sneaker. */
+function childLeg(ctx, root, [a1, a2], H, shade) {
+  const thigh = 0.23 * H, shin = 0.225 * H;
   const knee = { x: root.x + Math.sin(a1) * thigh, y: root.y - Math.cos(a1) * thigh };
   const a = a1 + a2;
   const ankle = { x: knee.x + Math.sin(a) * shin, y: knee.y - Math.cos(a) * shin };
-  // the calf bulges on the back of the shin
-  const calf = { x: knee.x + Math.sin(a) * shin * 0.33 - Math.cos(a) * 0.008 * H, y: knee.y - Math.cos(a) * shin * 0.33 - Math.sin(a) * 0.008 * H };
+  const calf = { x: knee.x + Math.sin(a) * shin * 0.33 - Math.cos(a) * 0.005 * H, y: knee.y - Math.cos(a) * shin * 0.33 - Math.sin(a) * 0.005 * H };
   ctx.fillStyle = grey(shade);
-  seg(ctx, root, knee, 0.1 * H, 0.06 * H);
-  seg(ctx, knee, calf, 0.06 * H, 0.068 * H);
-  seg(ctx, calf, ankle, 0.068 * H, 0.034 * H);
-  // Foot: heel slightly behind the ankle, toe forward; tips onto the toe when the leg trails
+  seg(ctx, root, knee, 0.085 * H, 0.052 * H);
+  seg(ctx, knee, calf, 0.052 * H, 0.057 * H);
+  seg(ctx, calf, ankle, 0.057 * H, 0.032 * H);
+  // Shorts: a slightly wider leg over the top half of the thigh, with a flat hem
+  const hem = { x: root.x + Math.sin(a1) * thigh * 0.55, y: root.y - Math.cos(a1) * thigh * 0.55 };
+  seg(ctx, root, hem, 0.105 * H, 0.098 * H);
+  // Sneaker: rounded toe, thicker sole; tips onto the toe when the leg trails
   const tip = Math.max(0, -a) * 0.6;
-  const fx = Math.cos(tip), fy = Math.sin(tip);
-  const heel = { x: ankle.x - 0.03 * H * fx, y: ankle.y - 0.016 * H - 0.03 * H * fy * 0 };
-  const toe = { x: ankle.x + 0.105 * H * fx, y: ankle.y - 0.022 * H - 0.105 * H * fy * 0.35 };
+  const fx = Math.cos(tip);
+  const heel = { x: ankle.x - 0.03 * H * fx, y: ankle.y - 0.02 * H };
+  const toe = { x: ankle.x + 0.09 * H * fx, y: ankle.y - 0.026 * H - 0.09 * H * Math.sin(tip) * 0.35 };
   ctx.beginPath();
   ctx.moveTo(heel.x, heel.y + 0.035 * H);
   ctx.lineTo(heel.x - 0.006 * H, heel.y);
   ctx.lineTo(toe.x, toe.y);
-  ctx.lineTo(toe.x - 0.02 * H, toe.y + 0.022 * H);
+  ctx.quadraticCurveTo(toe.x + 0.016 * H, toe.y + 0.014 * H, toe.x - 0.006 * H, toe.y + 0.028 * H);
   ctx.lineTo(ankle.x + 0.012 * H, ankle.y + 0.012 * H);
   ctx.closePath();
   ctx.fill();
 }
 
-/** An arm in profile: deltoid, tapered upper arm and forearm, and a hand. */
-function arm(ctx, root, [a1, a2], H, shade) {
-  const upper = 0.175 * H, fore = 0.16 * H;
+/** A child's arm in profile: a T-shirt sleeve, slender arm and forearm, a small hand. */
+function childArm(ctx, root, [a1, a2], H, shade) {
+  const upper = 0.15 * H, fore = 0.135 * H;
   const elbow = { x: root.x + Math.sin(a1) * upper, y: root.y - Math.cos(a1) * upper };
   const a = a1 + a2;
   const wrist = { x: elbow.x + Math.sin(a) * fore, y: elbow.y - Math.cos(a) * fore };
   ctx.fillStyle = grey(shade);
+  seg(ctx, root, elbow, 0.05 * H, 0.038 * H);
+  seg(ctx, elbow, wrist, 0.038 * H, 0.028 * H);
+  // T-shirt sleeve over the top half of the upper arm
+  const sleeve = { x: root.x + Math.sin(a1) * upper * 0.5, y: root.y - Math.cos(a1) * upper * 0.5 };
   ctx.beginPath();
-  ctx.arc(root.x, root.y - 0.008 * H, 0.04 * H, 0, Math.PI * 2); // deltoid
+  ctx.arc(root.x, root.y - 0.006 * H, 0.036 * H, 0, Math.PI * 2);
   ctx.fill();
-  seg(ctx, root, elbow, 0.064 * H, 0.046 * H);
-  seg(ctx, elbow, wrist, 0.046 * H, 0.032 * H);
-  // Hand: a small tapered mitten continuing the forearm
-  const hand = { x: wrist.x + Math.sin(a) * 0.05 * H, y: wrist.y - Math.cos(a) * 0.05 * H };
-  seg(ctx, wrist, hand, 0.036 * H, 0.026 * H);
+  seg(ctx, root, sleeve, 0.068 * H, 0.064 * H);
+  // Small hand
+  const hand = { x: wrist.x + Math.sin(a) * 0.042 * H, y: wrist.y - Math.cos(a) * 0.042 * H };
+  seg(ctx, wrist, hand, 0.032 * H, 0.024 * H);
 }
 
 /** A filled tapered segment with round ends (widths are full widths). */

@@ -106,3 +106,11 @@ It is still inactive until the human adds the secret.
   Open items it listed: physical device, Safari, real listening, F-12, B-11/B-14, Q1–Q3, deploy.
 - **A-12 (art only):** horizon fog 0.24 → 0.31, hills 0.15/0.09 → 0.20/0.14, and a faint halo behind the figure, drawn before the ground so the floor stays black.
   Measured at 390×844: figure 15 versus background 63 on a 0–255 scale, contrast 31 → 48. Still dark noir. 43/43; both spaces to the end card, zero errors.
+
+### 2026-12-07 · claude-code (Brain) · owner request: the character as a young boy
+- Monitoring was stopped by the human on 2026-11-25; no agent activity since (the repo was unchanged at `1105c97`).
+- **Owner (directly to the Brain):** upgrade the main character into "a real human shadow of a child, a boy" (D-16).
+- **A-13:** child proportions on the A-11 profile silhouette. Head ≈ 1/5.4 of the height (adult ≈ 1/7.5) with a small face (button nose, round cheek, soft chin);
+  short tousled hair (small tufts hugging the crown, plus a fringe); a short, thick neck; a short torso with a small belly and straight back; slender, shorter limbs;
+  a T-shirt sleeve, shorts and sneakers readable in silhouette; a bouncier walk. Physics box, collision, events and audio are unchanged.
+- **Verified:** 43/43; browser run through both spaces with zero errors. Proof: `docs/design/proof/a13-boy/` (before-after, pose sheet, gameplay crops, full frame).
