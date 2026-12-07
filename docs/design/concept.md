@@ -4,7 +4,7 @@
 **Amendment, owner-confirmed via Instinct (D-14a):** the player is an **on-screen character traversing the world and solving obstacles in it**
 (with INSIDE, 2016, as the tonal reference), **not** a disembodied hand. The traversal slice is now the default build (D-15).
 The hand-based stage plans below (Light, Firmament, Land as hand puzzles) are **superseded**. The Light prototype stays at `?slice=light` for reference.
-What is still open: slice content, character identity, which passages appear and how (D-12a bounds).
+**Character (D-16, owner-confirmed directly):** the shadow of a young boy. Still open: his name and role, slice content, which passages appear and how (D-12a bounds).
 **Reference ≠ copy:** any resemblance to INSIDE stays at the level of genre and mood (side-view cinematic puzzle-platformer, silence, dread).
 No character, art, level, story beat or name from that game will be recreated.
 **Owner:** Brain (gameplay and art). Sound direction: Instinct, working from this brief.

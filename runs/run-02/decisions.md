@@ -32,3 +32,10 @@ appear in the traversal slice, character identity, or verse-card usage.
 **State:** Brain technical decision following D-14a.
 **Bounds:** the traversal slice is still a one-beat prototype; content beyond it is unresolved.
 **Affects:** F-10 smoke (the four known optional 404s no longer occur; the allowance stays harmless), board rows G-07, G-08, A-04.
+
+### D-16 · The main character is a young boy
+**Scope:** the playable character is drawn as the realistic shadow of a young boy (child proportions, boy's silhouette).
+**State:** owner-confirmed (directly to the Brain).
+**Source:** the human's message to the Brain, 2026-12-07: "Faz uma atualização na qualidade do personagem principal, deixa ele como uma real sombra humana de uma criança menino". Verifier: Brain.
+**Bounds:** does NOT set a name, an age beyond "child", a story role, the biblical identity, costume details beyond what reads in silhouette, or any likeness to an existing game's character.
+**Affects:** A-11 (superseded by A-13); Q2 on #14 (answered in part: a boy child, still unnamed); Instinct's character sounds (footstep weight may want a lighter, child-sized feel).
